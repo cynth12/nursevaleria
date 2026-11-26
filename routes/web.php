@@ -15,6 +15,7 @@ use App\Http\Controllers\TreatmentController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EventFmgPatientController;
+use App\Http\Controllers\EmailCampaignController;
 
 
 
@@ -75,6 +76,11 @@ Route::put('/consentimientos/{id}', [ConsentimientoController::class, 'update'])
 
 Route::delete('/consentimientos/{id}', [ConsentimientoController::class, 'destroy'])
     ->name('consentimiento.destroy');
+
+// Marketing - Campañas de correo
+Route::resource('marketing/campaigns', EmailCampaignController::class)
+    ->names('marketing.campaigns')
+    ->except(['show']);
 
 
 //grupos

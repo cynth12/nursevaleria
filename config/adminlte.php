@@ -425,6 +425,19 @@ return [
         ],
     ],
 ],
+
+    // MARKETING
+    [
+        'header' => 'MARKETING',
+        'can' => 'full-access',
+    ],
+
+    [
+        'text' => 'Email Campaigns',
+        'route' => 'marketing.campaigns.index',
+        'icon' => 'fas fa-fw fa-envelope',
+        'can' => 'full-access',
+    ],
 ],
 
     /*
