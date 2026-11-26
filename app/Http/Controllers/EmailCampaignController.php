@@ -9,12 +9,14 @@ class EmailCampaignController extends Controller
 {
     public function index()
     {
-        $campaigns = EmailCampaign::with('creator')
-            ->withCount('recipients')
-            ->latest()
-            ->paginate(15);
+        $campaigns = EmailCampaign::with('creator')->withCount('recipients')->latest()->paginate(15);
 
         return view('marketing.campaigns.index', compact('campaigns'));
+    }
+
+    public function show(EmailCampaign $campaign)
+    {
+        return view('marketing.campaigns.show', compact('campaign'));
     }
 
     public function create()
@@ -35,17 +37,13 @@ class EmailCampaignController extends Controller
 
         EmailCampaign::create($validated);
 
-        return redirect()
-            ->route('marketing.campaigns.index')
-            ->with('success', 'Campaña guardada como borrador.');
+        return redirect()->route('marketing.campaigns.index')->with('success', 'Campaña guardada como borrador.');
     }
 
     public function edit(EmailCampaign $campaign)
     {
         if ($campaign->status !== 'draft') {
-            return redirect()
-                ->route('marketing.campaigns.index')
-                ->with('error', 'Solo puedes editar campañas en borrador.');
+            return redirect()->route('marketing.campaigns.index')->with('error', 'Solo puedes editar campañas en borrador.');
         }
 
         return view('marketing.campaigns.edit', compact('campaign'));
@@ -54,9 +52,7 @@ class EmailCampaignController extends Controller
     public function update(Request $request, EmailCampaign $campaign)
     {
         if ($campaign->status !== 'draft') {
-            return redirect()
-                ->route('marketing.campaigns.index')
-                ->with('error', 'Solo puedes modificar campañas en borrador.');
+            return redirect()->route('marketing.campaigns.index')->with('error', 'Solo puedes modificar campañas en borrador.');
         }
 
         $validated = $request->validate([
@@ -67,23 +63,17 @@ class EmailCampaignController extends Controller
 
         $campaign->update($validated);
 
-        return redirect()
-            ->route('marketing.campaigns.index')
-            ->with('success', 'Campaña actualizada correctamente.');
+        return redirect()->route('marketing.campaigns.index')->with('success', 'Campaña actualizada correctamente.');
     }
 
     public function destroy(EmailCampaign $campaign)
     {
         if ($campaign->status !== 'draft') {
-            return redirect()
-                ->route('marketing.campaigns.index')
-                ->with('error', 'Solo puedes eliminar campañas en borrador.');
+            return redirect()->route('marketing.campaigns.index')->with('error', 'Solo puedes eliminar campañas en borrador.');
         }
 
         $campaign->delete();
 
-        return redirect()
-            ->route('marketing.campaigns.index')
-            ->with('success', 'Campaña eliminada correctamente.');
+        return redirect()->route('marketing.campaigns.index')->with('success', 'Campaña eliminada correctamente.');
     }
 }

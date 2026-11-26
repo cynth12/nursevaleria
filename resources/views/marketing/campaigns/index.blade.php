@@ -1,5 +1,6 @@
-
 @extends('adminlte::page')
+
+@section('plugins.Sweetalert2', true)
 
 @section('title', 'Email Campaigns')
 
@@ -15,8 +16,7 @@
             </small>
         </div>
 
-        <a href="{{ route('marketing.campaigns.create') }}"
-           class="btn btn-primary mt-2 mt-md-0">
+        <a href="{{ route('marketing.campaigns.create') }}" class="btn btn-primary mt-2 mt-md-0">
             <i class="fas fa-plus mr-1"></i>
             New Campaign
         </a>
@@ -26,7 +26,7 @@
 @section('content')
 
     {{-- SUCCESS MESSAGE --}}
-    @if(session('success'))
+    @if (session('success'))
         <div class="alert alert-success alert-dismissible fade show">
             <i class="fas fa-check-circle mr-1"></i>
             {{ session('success') }}
@@ -38,7 +38,7 @@
     @endif
 
     {{-- ERROR MESSAGE --}}
-    @if(session('error'))
+    @if (session('error'))
         <div class="alert alert-danger alert-dismissible fade show">
             <i class="fas fa-exclamation-circle mr-1"></i>
             {{ session('error') }}
@@ -61,7 +61,7 @@
 
         <div class="card-body p-0">
 
-            @if($campaigns->count() > 0)
+            @if ($campaigns->count() > 0)
 
                 <div class="table-responsive">
 
@@ -80,8 +80,7 @@
 
                         <tbody>
 
-                            @foreach($campaigns as $campaign)
-
+                            @foreach ($campaigns as $campaign)
                                 <tr>
                                     <td class="align-middle">
                                         <strong>{{ $campaign->name }}</strong>
@@ -115,37 +114,43 @@
                                         {{ $campaign->created_at->format('M d, Y') }}
                                     </td>
 
+                                    {{-- VIEW CAMPAIGN --}}
+
                                     <td class="text-center align-middle">
 
-                                        @if($campaign->status === 'draft')
+                                        <a href="{{ route('marketing.campaigns.show', $campaign) }}"
+                                            class="btn btn-info btn-sm" title="View campaign">
 
+                                            <i class="fas fa-eye"></i>
+
+                                        </a>
+
+
+                                        @if ($campaign->status === 'draft')
                                             <a href="{{ route('marketing.campaigns.edit', $campaign) }}"
-                                               class="btn btn-warning btn-sm"
-                                               title="Edit campaign">
+                                                class="btn btn-warning btn-sm" title="Edit campaign">
                                                 <i class="fas fa-edit"></i>
                                             </a>
 
-                                            <form action="{{ route('marketing.campaigns.destroy', $campaign) }}"
-                                                  method="POST"
-                                                  class="d-inline"
-                                                  onsubmit="return confirm('Are you sure you want to delete this campaign?')">
+                                            @if (!auth()->user()->is_shift_nurse)
+                                                <form action="{{ route('marketing.campaigns.destroy', $campaign) }}"
+                                                    method="POST" class="d-inline">
 
-                                                @csrf
-                                                @method('DELETE')
+                                                    @csrf
+                                                    @method('DELETE')
 
-                                                <button type="submit"
-                                                        class="btn btn-outline-danger btn-sm"
+                                                    <button type="button" class="btn btn-outline-danger btn-sm"
+                                                        onclick="deleteCampaign(this.form, @js($campaign->name))"
                                                         title="Delete campaign">
-                                                    <i class="fas fa-trash-alt"></i>
-                                                </button>
 
-                                            </form>
+                                                        <i class="fas fa-trash-alt mr-1"></i>
+                                                    </button>
 
+                                                </form>
+                                            @endif
                                         @endif
-
                                     </td>
                                 </tr>
-
                             @endforeach
 
                         </tbody>
@@ -153,9 +158,7 @@
                     </table>
 
                 </div>
-
             @else
-
                 <div class="text-center py-5">
 
                     <i class="fas fa-envelope-open-text fa-3x text-muted mb-3"></i>
@@ -166,8 +169,7 @@
                         Start by creating your first promotional email campaign.
                     </p>
 
-                    <a href="{{ route('marketing.campaigns.create') }}"
-                       class="btn btn-primary">
+                    <a href="{{ route('marketing.campaigns.create') }}" class="btn btn-primary">
                         <i class="fas fa-plus mr-1"></i>
                         Create First Campaign
                     </a>
@@ -178,7 +180,7 @@
 
         </div>
 
-        @if($campaigns->hasPages())
+        @if ($campaigns->hasPages())
             <div class="card-footer clearfix">
                 {{ $campaigns->links() }}
             </div>
@@ -186,4 +188,31 @@
 
     </div>
 
+@endsection
+
+@section('js')
+    <script>
+        function deleteCampaign(form, campaignName) {
+
+            Swal.fire({
+                title: 'Delete campaign?',
+                html: `Are you sure you want to delete <strong>${campaignName}</strong>?`,
+                type: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, delete',
+                cancelButtonText: 'Cancel'
+            }).then(function(result) {
+
+                console.log('SweetAlert result:', result);
+
+                if (result.value || result.isConfirmed === true) {
+                    console.log('Submitting campaign deletion...');
+                    HTMLFormElement.prototype.submit.call(form);
+                }
+
+            });
+        }
+    </script>
 @endsection

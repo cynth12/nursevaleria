@@ -466,7 +466,12 @@
                                                 </a>
 
                                             @endif
-                                                 @if (!auth()->user()->is_shift_nurse)
+                                       
+                                                </button>
+
+                                           
+                                         
+                                            </form>          @if (!auth()->user()->is_shift_nurse)
                                             <form action="{{ route('consultas.destroy', $consultation->id) }}"
                                                   method="POST"
                                                   class="d-inline">
@@ -486,9 +491,6 @@
 
                                                     <i class="fas fa-trash-alt mr-1"></i>
                                                     Delete
-                                                </button>
-
-                                            </form>
                                             @endif
 
                                         </div>

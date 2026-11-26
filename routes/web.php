@@ -79,8 +79,7 @@ Route::delete('/consentimientos/{id}', [ConsentimientoController::class, 'destro
 
 // Marketing - Campañas de correo
 Route::resource('marketing/campaigns', EmailCampaignController::class)
-    ->names('marketing.campaigns')
-    ->except(['show']);
+    ->names('marketing.campaigns');
 
 
 //grupos
